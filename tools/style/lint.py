@@ -11,6 +11,7 @@
   5. 地の文の「〜た。」2連続 0 か所
   6. 地の文の短文(14字以下)の3連続 0 か所 / 短文率 45% 以下(「視線を空に逸らす。雲が流れている。」の連打を止める)
   7. 同じ言い回し(7字以上)が3回以上出ない(言い換えるか削る)
+  8. 本文の分量 4500字以上(見出し・区切り線・「了」を除く全文字。chapterNN.md のみ。足りなければ場面を足す)
 出力は絞り込まずに全部読むこと。
 """
 import os
@@ -21,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fix_commas import QUOTE, fix_line, split_sentences  # noqa: E402
 
 MAX_DENSITY = 2.0
+MIN_BODY_CHARS = 4500  # chapterNN.md の本文字数の下限
 MAX_FIXABLE = 3
 MAX_TA_RATE = 0.40
 SHORT_LEN = 14        # この字数以下の文を「短文」とする(句点を除く)
@@ -128,6 +130,16 @@ def lint(path):
         fails.append(f'同じ言い回しの繰り返し{len(shown)}か所。言い換えるか削る')
         for g, c in shown[:8]:
             print(f'     「{g}」 {c}回')
+    if re.search(r'chapter\d\d\.md$', path):
+        body = 0
+        for line in text.split('\n'):
+            t = line.strip()
+            if not t or t[0] in '#*' or t.startswith('---'):
+                continue
+            body += len(re.sub(r'\s', '', line))
+        print(f'   本文字数: {body}字 (下限 {MIN_BODY_CHARS}字)')
+        if body < MIN_BODY_CHARS:
+            fails.append(f'分量不足({body}字)。あと{MIN_BODY_CHARS - body}字以上、場面や会話を足す(水増しの繰り返しは不可)')
     if fails:
         print('   NG: ' + ' / '.join(fails))
     else:

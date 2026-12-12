@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [{ "type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/hooks/check_chapter.py\"" }]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "SendUserFile",
+        "hooks": [{ "type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/hooks/check_chapter.py\"" }]
+      }
+    ]
+  }
+}
