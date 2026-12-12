@@ -1,6 +1,7 @@
 # ハリポタ親世代 夢小説(シリウス)
 
 - 主人公: 目加田ナナコ(日本出身マグル生まれ、1971年入学、グリフィンドール、リリーと同室)。魔法薬学が得意(リリーと互角)。
+- **送り方: `site/chapterNN.html`(中身はタグなしのプレーンテキスト)を SendUserFile で送る。`display` は指定しない**(指定するとダウンロードになることがある。ユーザーと合意済み)。
 - 文体と渡し方は `mrsnanapple02/academia` の CLAUDE.md に準拠(1話1ファイル `chapterNN.md`、`tools/style/lint.py` を通す、`tools/md2txt.py N` で `site/chapterNN.txt` を作って SendUserFile で1ファイルずつ送る。本文はチャットに貼らない)。
 - **1話あたり5,000字を目安にする。足りなければ足す**(ユーザー指示)。
   - 本文4,500字未満は `tools/style/lint.py` が NG にする(`.claude/settings.json` のフックでも止まる)。NG なら言われなくても足す。**字数はユーザーに報告しない**(フックが担保するため)。
