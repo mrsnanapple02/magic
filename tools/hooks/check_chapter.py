@@ -4,6 +4,7 @@
   PostToolUse (Write|Edit): chapterNN.md を書いた直後にチェックし、失敗なら理由を Claude に返す。
   PreToolUse  (SendUserFile): 送る site/chapterNN.txt の元の chapterNN.md がチェックに通らなければブロックする。
                               txt が md から作り直されていない(古い)場合もブロックする。
+                              章ファイルに display を指定した場合、.html 以外で送る場合もブロックする。
 終了コード2のとき、標準エラー出力が Claude に渡される。
 """
 import io
@@ -46,7 +47,15 @@ def main():
                                 'そのあと、もう一度 python3 -I tools/style/lint.py で確認してください。出力は絞り込まずに読むこと。')
 
     if tool == 'SendUserFile':
-        for f in inp.get('files', []) or []:
+        files = inp.get('files', []) or []
+        if any(CHAPTER.search(f) for f in files):
+            if inp.get('display'):
+                msgs.append('章ファイルを送るときは display を指定しないでください(指定するとユーザーの画面でダウンロードになります)。'
+                            'display を外して、もう一度送ってください。')
+            if any(CHAPTER.search(f) and not f.endswith('.html') for f in files):
+                msgs.append('章は site/chapterNN.html(タグなしのプレーンテキスト)で送ってください。'
+                            'python3 -I tools/md2txt.py N のあと cp site/chapterNN.txt site/chapterNN.html で作れます。')
+        for f in files:
             m = CHAPTER.search(f)
             if not m:
                 continue
