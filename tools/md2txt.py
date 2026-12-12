@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""chapterNN.md を、記号のないプレーンテキスト site/chapterNN.txt に変換する。
+"""chapterNN.md を、記号のないプレーンテキスト site/chapterNN.txt と、先頭1行だけ <pre> のある site/chapterNN.html に変換する。
 
 使い方:
     python3 -I tools/md2txt.py 3        # chapter03.md -> site/chapter03.txt
@@ -68,6 +68,15 @@ def convert(md):
     return '\n\n'.join(out) + '\n'
 
 
+HTML_HEAD = ('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+             '<pre style="white-space:pre-wrap;word-break:break-all;font-family:inherit;font-size:16px;line-height:1.9">\n')
+
+
+def to_html(txt):
+    """スマホのブラウザでも改行が消えないよう、先頭1行だけの <pre> で包む(閉じタグなし)。"""
+    return HTML_HEAD + txt.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
 def main():
     nums = sys.argv[1:]
     files = sorted(glob.glob(os.path.join(ROOT, 'chapter*.md')))
@@ -77,7 +86,9 @@ def main():
     os.makedirs(os.path.join(ROOT, 'site'), exist_ok=True)
     for f in files:
         dst = os.path.join(ROOT, 'site', os.path.basename(f)[:-3] + '.txt')
-        open(dst, 'w', encoding='utf-8').write(convert(open(f, encoding='utf-8').read()))
+        txt = convert(open(f, encoding='utf-8').read())
+        open(dst, 'w', encoding='utf-8').write(txt)
+        open(dst[:-4] + '.html', 'w', encoding='utf-8').write(to_html(txt))
         print(dst)
 
 

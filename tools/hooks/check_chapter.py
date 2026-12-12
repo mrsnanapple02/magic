@@ -54,7 +54,7 @@ def main():
                             'display を外して、もう一度送ってください。')
             if any(CHAPTER.search(f) and not f.endswith('.html') for f in files):
                 msgs.append('章は site/chapterNN.html(タグなしのプレーンテキスト)で送ってください。'
-                            'python3 -I tools/md2txt.py N のあと cp site/chapterNN.txt site/chapterNN.html で作れます。')
+                            'python3 -I tools/md2txt.py N で site/chapterNN.html も作られます。')
         for f in files:
             m = CHAPTER.search(f)
             if not m:
